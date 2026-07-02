@@ -121,20 +121,32 @@ The console will log the local address. Open your browser and navigate to:
 
 ---
 
+### VERCEL DEPLOYMENT GUIDE
+
+To deploy this Flask application to Vercel, configure your project settings as follows:
+
+1. **Framework Preset**: Select **Other** (do not select React, Vite, or Next.js).
+2. **Build & Development Settings**: Keep defaults (Vercel automatically detects the `vercel.json` routing rules).
+3. **Environment Variables**:
+   *   Add **`VERCEL_SUPPORT_LARGE_FUNCTIONS = 1`** in Vercel's Project Settings dashboard under Environment Variables. This is **required** to support the 91MB model file and Python TensorFlow build sizes.
+4. **Root Directory**: Select `/` (default).
+
+---
+
 ### ARCHITECTURAL AUDIT & ROADMAP
 
 An intensive architectural review of the codebase was conducted, identifying key areas for production stabilization. Below is the project's development roadmap:
 
 #### Phase A: Fix Model Loading & Class Contamination (Priority 1)
 - [ ] **Remove Data Leakage**: Exclude the `train/output` path generated during augmentation from the dataset directory before feeding it to `flow_from_directory` to resolve 6-class mismatch issues.
-- [ ] **Optimize Model Memory**: Move `load_model()` to a global context at server boot time in `main.py` instead of running it on-demand inside the upload route.
+- [x] **Optimize Model Memory**: Move `load_model()` to a global context at server boot time in `main.py` instead of running it on-demand inside the upload route.
 - [ ] **Align Preprocessing**: Match model inputs using `tensorflow.keras.applications.inception_v3.preprocess_input` instead of manual pixel scaling.
 
 #### Phase B: Secure File Handling & Sessions (Priority 2)
-- [ ] **Implement File Sanitization**: Enforce extension limits (strictly `.png`, `.jpg`, `.jpeg`) and wrap file inputs in Werkzeug's `secure_filename`.
+- [x] **Implement File Sanitization**: Enforce extension limits (strictly `.png`, `.jpg`, `.jpeg`) and wrap file inputs in Werkzeug's `secure_filename`.
 - [ ] **Secure User Authentication**: Replace mock verification check with hashed database lookups and manage states via Flask session tokens.
 
 #### Phase C: Interface & UI Clean-up (Priority 3)
 - [ ] **Polish Text Assets**: Remove copy-pasted references to respiratory diseases and COPD on the dashboard; align all content with Alzheimer's disease diagnosis.
-- [ ] **Parameter Harmonization**: Match variable names passed in route responses to the properties expected in the template files.
+- [x] **Parameter Harmonization**: Match variable names passed in route responses to the properties expected in the template files.
 - [ ] **Clean Redundancies**: Delete the obsolete code backup directory `/simulation file`.

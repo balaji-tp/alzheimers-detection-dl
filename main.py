@@ -1,7 +1,7 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.utils import secure_filename
-from tensorflow.keras.preprocessing import image
-from tensorflow.keras.models import load_model
+from PIL import Image
+import onnxruntime as ort
 import numpy as np
 import os
 
@@ -10,10 +10,30 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.secret_key = os.environ.get('SECRET_KEY', 'default_fallback_secret_key_12984')
 
 # Warm load the model globally to optimize inference latency and memory usage
-model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model_inception.h5')
-model = load_model(model_path)
+# Supports local ONNX model or dynamic downloading from environment variable MODEL_URL to /tmp
+model_name = 'model_inception.onnx'
+local_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), model_name)
+
+if os.path.exists(local_path):
+    model_path = local_path
+    print(f"Loading local model from {model_path}")
+else:
+    model_path = os.path.join('/tmp', model_name)
+    if not os.path.exists(model_path):
+        model_url = os.environ.get('MODEL_URL')
+        if not model_url:
+            raise ValueError(f"Model file '{model_name}' not found locally and MODEL_URL environment variable is not set.")
+        print(f"Downloading model from {model_url}...")
+        import urllib.request
+        os.makedirs(os.path.dirname(model_path), exist_ok=True)
+        urllib.request.urlretrieve(model_url, model_path)
+        print("Download complete.")
+    print(f"Loading model from temp path {model_path}")
+
+ort_session = ort.InferenceSession(model_path)
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -26,16 +46,33 @@ def home():
 def validate():
     if request.method == 'POST':
         if request.form.get('uname') == 'admin' and request.form.get('upass') == '123':
-            return render_template('index.html')
+            session['user'] = 'admin'
+            return redirect(url_for('upload'))
         else:
-            return render_template('login.html', msg='Invalid')
+            return render_template('login.html', msg='Invalid credentials')
     elif request.method == 'GET':
-        return render_template('login.html', msg='Please login')
+        if 'user' in session:
+            return redirect(url_for('upload'))
+        msg = request.args.get('msg', 'Please login')
+        return render_template('login.html', msg=msg)
 
 @app.route('/upload', methods=['POST', 'GET'])
 def upload():
+    if 'user' not in session:
+        return redirect(url_for('validate', msg='Please login to access the upload portal.'))
+        
     if request.method == 'POST':
-        classes = ['MildDemented ', 'ModerateDemented ', 'NonDemented ', 'Normal ', 'VeryMildDemented ']
+        # The pre-trained model contains 6 output classes due to the 'train/output' folder
+        # being included in the flow_from_directory step during training.
+        # Index 4 corresponds to 'output' (data leakage), and Index 5 is 'VeryMildDemented'.
+        classes = [
+            'Mild Demented',
+            'Moderate Demented',
+            'Non Demented',
+            'Normal',
+            'Inconclusive (Augmentation Artifact)',
+            'Very Mild Demented'
+        ]
         
         if 'filename' not in request.files:
             return redirect(request.url)
@@ -54,12 +91,17 @@ def upload():
             file1.save(imgfile)
             
             # Run Deep Learning model prediction
-            img_ = image.load_img(imgfile, target_size=(224, 224, 3))
-            img_array = image.img_to_array(img_)
+            img = Image.open(imgfile)
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            img_resized = img.resize((224, 224), Image.Resampling.NEAREST)
+            img_array = np.array(img_resized, dtype=np.float32)
             img_processed = np.expand_dims(img_array, axis=0)
-            img_processed /= 255.
+            img_processed /= 255.0
             
-            prediction = model.predict(img_processed)
+            input_name = ort_session.get_inputs()[0].name
+            output_name = ort_session.get_outputs()[0].name
+            prediction = ort_session.run([output_name], {input_name: img_processed})[0]
             index = np.argmax(prediction)
             
             result = "Unknown"
@@ -68,13 +110,20 @@ def upload():
                 
             return render_template('prediction_result.html', msg=result, src=imgfile, view='style=display:block', view1='style=display:none')
             
-    return redirect(url_for('home'))
+    return render_template('index.html')
 
 @app.route('/prediction_result')
 def prediction_result():
+    if 'user' not in session:
+        return redirect(url_for('validate', msg='Please login to access this page.'))
     result = request.args.get('result')
     image_url = request.args.get('image_url')
     return render_template('prediction_result.html', msg=result, src=image_url)
+
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect(url_for('home'))
 
 if __name__ == '__main__':
     app.run(debug=True, port=6074)

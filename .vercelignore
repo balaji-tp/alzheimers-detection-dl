@@ -1,0 +1,13 @@
+# Exclude notebook checkpoints and development/training folders to stay within Vercel's limits
+.git/
+.ipynb_checkpoints/
+Alzheimer.ipynb
+Untitled.ipynb
+base paper/
+simulation file/
+train/
+video file/
+model_inception.h5
+
+# If using Option B (External Storage) for model loading, uncomment the next line:
+# model_inception.onnx

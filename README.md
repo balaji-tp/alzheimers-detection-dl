@@ -29,9 +29,9 @@ User MRI Image (JPG/PNG)
                       ▼
 ┌──────────────────────────────────────────────┐
 │ STEP 2 · MODEL INFERENCE                     │
-│ · Warm load model_inception.h5 (global memory)│
-│ · Keras tensor conversion (expand dims)      │
-│ · Multi-class probability distribution      │
+│ · Warm load model_inception.onnx (global)    │
+│ · Tensor conversion (expand dims)            │
+│ · Multi-class probability distribution via ORT│
 └─────────────────────┬────────────────────────┘
                       │
                       ▼
@@ -57,10 +57,9 @@ User MRI Image (JPG/PNG)
 
 ### TECH STACK
 
-*   **Deep Learning Engine**: TensorFlow 2.x, Keras, NumPy, Scikit-Learn
+*   **Deep Learning Inference**: ONNX Runtime, NumPy
 *   **Web Services**: Python 3.8+, Flask, Jinja2 Templates
 *   **Styling & UI**: Bootstrap, Vanilla CSS, Custom animations
-*   **Augmentation Pipeline**: Augmentor, OpenCV
 
 ---
 
@@ -68,8 +67,9 @@ User MRI Image (JPG/PNG)
 
 ```
 ├── main.py                 # Flask server main application and routing
-├── model_inception.h5      # Pre-trained and compiled InceptionV3 Keras model
-├── Alzheimer.ipynb         # Jupyter notebook for model training and evaluation
+├── model_inception.onnx    # Pre-trained and optimized InceptionV3 ONNX model (~84 MB)
+├── .vercelignore           # Excludes heavy development assets from deployment
+├── requirements.txt        # Lightweight pinned production dependencies
 ├── templates/              # HTML layout and client-facing pages
 │   ├── main.html           # Base layout wrapper
 │   ├── home.html           # Welcome page
@@ -79,7 +79,6 @@ User MRI Image (JPG/PNG)
 ├── static/                 # Static assets directory
 │   ├── file/               # Destination for user uploaded scans
 │   └── media/              # UI banners and logos
-└── train/                  # Original MRI training datasets partitioned by class
 ```
 
 ---
@@ -108,7 +107,7 @@ source venv/bin/activate
 #### 3. Install Dependencies
 Install the required packages. Ensure your virtual environment is active:
 ```bash
-pip install tensorflow keras flask numpy matplotlib scikit-learn Augmentor opencv-python-headless
+pip install -r requirements.txt
 ```
 
 #### 4. Run the Application
@@ -123,13 +122,17 @@ The console will log the local address. Open your browser and navigate to:
 
 ### VERCEL DEPLOYMENT GUIDE
 
-To deploy this Flask application to Vercel, configure your project settings as follows:
+To deploy this Flask application to Vercel, it has been optimized to fit within the 500 MB Python serverless function bundle limit:
 
-1. **Framework Preset**: Select **Other** (do not select React, Vite, or Next.js).
-2. **Build & Development Settings**: Keep defaults (Vercel automatically detects the `vercel.json` routing rules).
-3. **Environment Variables**:
-   *   Add **`VERCEL_SUPPORT_LARGE_FUNCTIONS = 1`** in Vercel's Project Settings dashboard under Environment Variables. This is **required** to support the 91MB model file and Python TensorFlow build sizes.
-4. **Root Directory**: Select `/` (default).
+*   **Lightweight Inference**: We migrated from TensorFlow (~800+ MB on disk) to **ONNX Runtime** (~185 MB on disk).
+*   **Ignored Files**: We use `.vercelignore` to exclude development notebooks, datasets (`train/`), and simulation directories, saving ~165 MB of bundle space.
+*   **Hybrid Model Loading**: The app supports loading the model locally (total size ~270 MB) or dynamically from a remote URL to save even more space:
+    *   **Local Option**: Standard deployment. Keep `model_inception.onnx` in the root.
+    *   **Remote Option**: Upload the model to Vercel Blob/Hugging Face, add the `MODEL_URL` environment variable in the Vercel Dashboard, and uncomment `model_inception.onnx` in `.vercelignore`.
+
+To deploy, configure:
+1. **Framework Preset**: Select **Other** (Vercel automatically detects the `vercel.json` routing rules).
+2. **Root Directory**: Select `/` (default).
 
 ---
 

@@ -2,14 +2,13 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="og:title" content="Lung-Disease Prediction">
+  <meta name="og:title" content="Alzheimer's Disease Prediction">
   <meta name="author" content="Venkata Sreeram">
   <meta name="og:image" content="static/logo1.png">
   <meta name="Keywords" content="Flask, Machine Learning, Deep Learning, Artificial Intelligence, AI, ML,DL, Web Development">
-  <meta name="description" content="A Machine Learning and Deep Learning based webapp for Multiple Disease Prediction.">
-  <title>Alzheimer's  Disease Predictor</title>
+  <meta name="description" content="A Deep Learning based webapp for Alzheimer's Disease Prediction.">
+  <title>Alzheimer's Disease Predictor</title>
   <link rel="icon" href="{{ url_for('static', filename = 'logo1.png') }}" type="image/icon type">
-  <p> Alzheimer's  Disease </p>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"/>
     <link rel="canonical" href="https://getbootstrap.com/docs/4.0/examples/sticky-footer/">
@@ -47,9 +46,18 @@ footer{
              <li class="nav-item active">
                <a href="{{ url_for('home') }}" class="nav-link"><h3>Home</h3></a>
              </li>
+             {% if session.get('user') %}
              <li class="nav-item active">
-                <a class="nav-link" href="{{ url_for('validate') }}"><h3>Alzheimer's-Disease</h3></a>
+               <a href="{{ url_for('upload') }}" class="nav-link"><h3>Upload Scan</h3></a>
+             </li>
+             <li class="nav-item active">
+               <a href="{{ url_for('logout') }}" class="nav-link"><h3>Logout</h3></a>
+             </li>
+             {% else %}
+             <li class="nav-item active">
+                <a class="nav-link" href="{{ url_for('validate') }}"><h3>Login</h3></a>
               </li>
+             {% endif %}
            </ul>
          </div>
        </nav>

@@ -150,6 +150,6 @@ An intensive architectural review of the codebase was conducted, identifying key
 - [ ] **Secure User Authentication**: Replace mock verification check with hashed database lookups and manage states via Flask session tokens.
 
 #### Phase C: Interface & UI Clean-up (Priority 3)
-- [ ] **Polish Text Assets**: Remove copy-pasted references to respiratory diseases and COPD on the dashboard; align all content with Alzheimer's disease diagnosis.
+- [x] **Polish Text Assets**: Remove copy-pasted references to respiratory diseases and COPD on the dashboard; align all content with Alzheimer's disease diagnosis.
 - [x] **Parameter Harmonization**: Match variable names passed in route responses to the properties expected in the template files.
-- [ ] **Clean Redundancies**: Delete the obsolete code backup directory `/simulation file`.
+- [x] **Clean Redundancies**: Delete the obsolete code backup directory `/simulation file`.

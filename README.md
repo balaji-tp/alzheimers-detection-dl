@@ -1,99 +1,65 @@
-# ```
-#  █████╗ ██╗     ███████╗██╗  ██╗███████╗██╗███╗   ███╗███████╗██████╗ 
-# ██╔══██╗██║     ╚══███╔╝██║  ██║██╔════╝██║████╗ ████║██╔════╝██╔══██╗
-# ███████║██║       ███╔╝ ███████║█████╗  ██║██╔████╔██║█████╗  ██████╔╝
-# ██╔══██║██║      ███╔╝  ██╔══██║██╔══╝  ██║██║╚██╔╝██║██╔══╝  ██╔══██╗
-# ██║  ██║███████╗███████╗██║  ██║███████╗██║██║ ╚═╝ ██║███████╗██║  ██║
-# ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═╝
-# ```
+# 🧠 NeuroScan — Early Alzheimer's Detection from MRI Scans
 
-## Early Alzheimer's Disease Detection Using MRI & Transfer Learning
+> Upload a brain MRI. Get a diagnostic read in seconds.
 
-A deep learning-powered web platform that evaluates brain MRI scans to classify the stage of Alzheimer's Disease. Leveraging an **InceptionV3** neural network framework integrated with a **Flask** microservice, it delivers rapid diagnostic evaluation.
+NeuroScan is a deep learning web app that analyzes brain MRI scans and classifies the stage of Alzheimer's Disease — from healthy controls to mild, moderate, and very mild dementia. Under the hood, it runs on an **InceptionV3** architecture, exported to **ONNX** for fast, lightweight inference, and served through a clean **Flask** interface.
+
+No heavyweight ML server. No slow load times. Just drag, drop, and diagnose.
 
 ---
 
-### SYSTEM ARCHITECTURE & DATA FLOW
+## ✨ How It Works
+
+You upload an MRI scan → the image gets sanitized and resized to `224×224` → it's normalized and fed into the ONNX-optimized InceptionV3 model → the model returns a probability distribution across four classes → the highest-confidence class is rendered back to you alongside the scan, with next-step medical guidance.
+
+The four possible outcomes:
+- 🟢 **Non-Demented** — Healthy Control
+- 🟡 **Very Mild Demented**
+- 🟠 **Mild Demented**
+- 🔴 **Moderate Demented**
+
+That's it — upload to insight in one smooth pass.
+
+---
+
+## 🛠️ Built With
+
+- **Inference:** ONNX Runtime + NumPy
+- **Backend:** Python 3.8+, Flask
+- **Templating:** Jinja2
+- **Frontend:** Bootstrap, custom CSS & animations
+
+---
+
+## 📁 Project Layout
 
 ```
-User MRI Image (JPG/PNG)
-       │
-       ▼
-┌──────────────────────────────────────────────┐
-│ STEP 1 · UPLOAD & PREPROCESSING              │
-│ · Raw secure filename sanitization           │
-│ · Resize to target dimension (224, 224, 3)   │
-│ · Normalize pixel values (Inception scaling) │
-└─────────────────────┬────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│ STEP 2 · MODEL INFERENCE                     │
-│ · Warm load model_inception.onnx (global)    │
-│ · Tensor conversion (expand dims)            │
-│ · Multi-class probability distribution via ORT│
-└─────────────────────┬────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│ STEP 3 · TARGET CLASSIFICATION                │
-│ · Argmax indexing mapped to target classes:  │
-│   - Mild Demented                            │
-│   - Moderate Demented                        │
-│   - Non-Demented (Healthy Control)           │
-│   - Very Mild Demented                       │
-└─────────────────────┬────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│ STEP 4 · VISUALIZATION & PORTAL               │
-│ · Dynamic Jinja2 template rendering          │
-│ · Side-by-side MRI visual feedback           │
-│ · Medical consultation action links          │
-└──────────────────────────────────────────────┘
+├── main.py                     # Flask app entry point & routing
+├── model_inception.onnx        # Pre-trained InceptionV3 model (ONNX, ~84 MB)
+├── requirements.txt            # Pinned production dependencies
+├── .vercelignore                # Excludes dev-only assets from deployment
+├── templates/
+│   ├── main.html                # Base layout
+│   ├── home.html                # Landing page
+│   ├── login.html                # Auth portal
+│   ├── index.html                # Upload console
+│   └── prediction_result.html    # Results screen
+└── static/
+    ├── file/                     # User-uploaded scans
+    └── media/                    # UI banners & logos
 ```
 
 ---
 
-### TECH STACK
+## 🚀 Run It Locally
 
-*   **Deep Learning Inference**: ONNX Runtime, NumPy
-*   **Web Services**: Python 3.8+, Flask, Jinja2 Templates
-*   **Styling & UI**: Bootstrap, Vanilla CSS, Custom animations
-
----
-
-### DIRECTORY STRUCTURE
-
-```
-├── main.py                 # Flask server main application and routing
-├── model_inception.onnx    # Pre-trained and optimized InceptionV3 ONNX model (~84 MB)
-├── .vercelignore           # Excludes heavy development assets from deployment
-├── requirements.txt        # Lightweight pinned production dependencies
-├── templates/              # HTML layout and client-facing pages
-│   ├── main.html           # Base layout wrapper
-│   ├── home.html           # Welcome page
-│   ├── login.html          # Authentication portal
-│   ├── index.html          # File upload console
-│   └── prediction_result.html # Inference results screen
-├── static/                 # Static assets directory
-│   ├── file/               # Destination for user uploaded scans
-│   └── media/              # UI banners and logos
-```
-
----
-
-### LOCAL INSTALLATION & RUN GUIDE
-
-Follow these steps to set up the runtime environment on your local system.
-
-#### 1. Clone the Repository
+**1. Clone it**
 ```bash
 git clone https://github.com/balaji-tp/alzheimers-detection-dl.git
 cd alzheimers-detection-dl
 ```
 
-#### 2. Create and Activate a Virtual Environment
+**2. Spin up a virtual environment**
 ```bash
 # Windows
 python -m venv venv
@@ -104,52 +70,51 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-#### 3. Install Dependencies
-Install the required packages. Ensure your virtual environment is active:
+**3. Install the dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-#### 4. Run the Application
-Start the Flask local development server:
+**4. Launch**
 ```bash
 python main.py
 ```
-The console will log the local address. Open your browser and navigate to:
-`http://127.0.0.1:6074`
+Head to **http://127.0.0.1:6074** and start uploading scans.
 
 ---
 
-### VERCEL DEPLOYMENT GUIDE
+## ☁️ Deploying to Vercel
 
-To deploy this Flask application to Vercel, it has been optimized to fit within the 500 MB Python serverless function bundle limit:
+Vercel caps Python serverless functions at 500 MB — so this project was deliberately slimmed down to fit comfortably inside that limit:
 
-*   **Lightweight Inference**: We migrated from TensorFlow (~800+ MB on disk) to **ONNX Runtime** (~185 MB on disk).
-*   **Ignored Files**: We use `.vercelignore` to exclude development notebooks, datasets (`train/`), and simulation directories, saving ~165 MB of bundle space.
-*   **Hybrid Model Loading**: The app supports loading the model locally (total size ~270 MB) or dynamically from a remote URL to save even more space:
-    *   **Local Option**: Standard deployment. Keep `model_inception.onnx` in the root.
-    *   **Remote Option**: Upload the model to Vercel Blob/Hugging Face, add the `MODEL_URL` environment variable in the Vercel Dashboard, and uncomment `model_inception.onnx` in `.vercelignore`.
+- Swapped **TensorFlow** for **ONNX Runtime**, cutting the footprint from ~800 MB down to ~185 MB
+- Added a `.vercelignore` to strip out notebooks, training data, and simulation files — another ~165 MB saved
+- Supports **two ways to load the model:**
+  - **Local** *(default)* — just keep `model_inception.onnx` in the project root
+  - **Remote** — host the model on Vercel Blob or Hugging Face, set a `MODEL_URL` environment variable, and add `model_inception.onnx` to `.vercelignore` so it's never bundled
 
-To deploy, configure:
-1. **Framework Preset**: Select **Other** (Vercel automatically detects the `vercel.json` routing rules).
-2. **Root Directory**: Select `/` (default).
+**Deployment settings:**
+- Framework Preset → `Other`
+- Root Directory → `/`
 
 ---
 
-### ARCHITECTURAL AUDIT & ROADMAP
+## 🗺️ Roadmap
 
-An intensive architectural review of the codebase was conducted, identifying key areas for production stabilization. Below is the project's development roadmap:
+**Priority 1 — Model Correctness**
+- [ ] Fix class contamination by excluding `train/output` before `flow_from_directory`
+- [x] Load the model once at server boot instead of per-request
+- [ ] Align preprocessing with `inception_v3.preprocess_input`
 
-#### Phase A: Fix Model Loading & Class Contamination (Priority 1)
-- [ ] **Remove Data Leakage**: Exclude the `train/output` path generated during augmentation from the dataset directory before feeding it to `flow_from_directory` to resolve 6-class mismatch issues.
-- [x] **Optimize Model Memory**: Move `load_model()` to a global context at server boot time in `main.py` instead of running it on-demand inside the upload route.
-- [ ] **Align Preprocessing**: Match model inputs using `tensorflow.keras.applications.inception_v3.preprocess_input` instead of manual pixel scaling.
+**Priority 2 — Security**
+- [x] Restrict uploads to `.png` / `.jpg` / `.jpeg` with `secure_filename`
+- [ ] Swap mock auth for hashed DB lookups + Flask session tokens
 
-#### Phase B: Secure File Handling & Sessions (Priority 2)
-- [x] **Implement File Sanitization**: Enforce extension limits (strictly `.png`, `.jpg`, `.jpeg`) and wrap file inputs in Werkzeug's `secure_filename`.
-- [ ] **Secure User Authentication**: Replace mock verification check with hashed database lookups and manage states via Flask session tokens.
+**Priority 3 — Polish**
+- [x] Removed unrelated leftover copy (e.g. COPD references)
+- [x] Synced template variables with route response keys
+- [x] Deleted the old `/simulation file` backup directory
 
-#### Phase C: Interface & UI Clean-up (Priority 3)
-- [x] **Polish Text Assets**: Remove copy-pasted references to respiratory diseases and COPD on the dashboard; align all content with Alzheimer's disease diagnosis.
-- [x] **Parameter Harmonization**: Match variable names passed in route responses to the properties expected in the template files.
-- [x] **Clean Redundancies**: Delete the obsolete code backup directory `/simulation file`.
+---
+
+*Built for early detection, faster answers, and a little peace of mind.*

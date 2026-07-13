@@ -4,6 +4,8 @@ from PIL import Image
 import onnxruntime as ort
 import numpy as np
 import os
+import base64
+from io import BytesIO
 
 UPLOAD_FOLDER = 'static/file/'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
@@ -82,16 +84,11 @@ def upload():
             return redirect(request.url)
             
         if file1 and allowed_file(file1.filename):
-            filename = secure_filename(file1.filename)
-            imgfile = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            
-            # Create the upload directory if it does not exist
-            os.makedirs(os.path.dirname(imgfile), exist_ok=True)
-            
-            file1.save(imgfile)
+            # Read image file in memory to prevent writing to read-only serverless filesystem
+            file_bytes = file1.read()
             
             # Run Deep Learning model prediction
-            img = Image.open(imgfile)
+            img = Image.open(BytesIO(file_bytes))
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             img_resized = img.resize((224, 224), Image.Resampling.NEAREST)
@@ -107,8 +104,13 @@ def upload():
             result = "Unknown"
             if index < len(classes):
                 result = str(classes[index]).strip().title()
+            
+            # Encode image bytes to base64 Data URI for rendering inline in HTML
+            encoded_img = base64.b64encode(file_bytes).decode('utf-8')
+            mime_type = file1.content_type or 'image/jpeg'
+            img_src = f"data:{mime_type};base64,{encoded_img}"
                 
-            return render_template('prediction_result.html', msg=result, src=imgfile, view='style=display:block', view1='style=display:none')
+            return render_template('prediction_result.html', msg=result, src=img_src, view='style=display:block', view1='style=display:none')
             
     return render_template('index.html')
 

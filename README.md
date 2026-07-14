@@ -8,7 +8,7 @@ No heavyweight ML server. No slow load times. Just drag, drop, and diagnose.
 
 ---
 
-## ✨ How It Works
+##  How It Works
 
 You upload an MRI scan → the image gets sanitized and resized to `224×224` → it's normalized and fed into the ONNX-optimized InceptionV3 model → the model returns a probability distribution across four classes → the highest-confidence class is rendered back to you alongside the scan, with next-step medical guidance.
 
@@ -31,7 +31,7 @@ That's it — upload to insight in one smooth pass.
 
 ---
 
-## 📁 Project Layout
+## 📁Project Layout
 
 ```
 ├── main.py                     # Flask app entry point & routing
@@ -51,7 +51,7 @@ That's it — upload to insight in one smooth pass.
 
 ---
 
-## 🚀 Run It Locally
+## 🚀Run It Locally
 
 **1. Clone it**
 ```bash
@@ -99,7 +99,7 @@ Vercel caps Python serverless functions at 500 MB — so this project was delibe
 
 ---
 
-## 🗺️ Roadmap
+## 🗺️Roadmap
 
 **Priority 1 — Model Correctness**
 - [ ] Fix class contamination by excluding `train/output` before `flow_from_directory`

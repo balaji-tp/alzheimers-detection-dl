@@ -22,7 +22,7 @@ That's it — upload to insight in one smooth pass.
 
 ---
 
-## 🛠️ Built With
+##  Built With
 
 - **Inference:** ONNX Runtime + NumPy
 - **Backend:** Python 3.8+, Flask

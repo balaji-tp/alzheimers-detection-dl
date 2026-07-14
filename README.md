@@ -99,7 +99,7 @@ Vercel caps Python serverless functions at 500 MB — so this project was delibe
 
 ---
 
-## 🗺️Roadmap
+## Roadmap
 
 **Priority 1 — Model Correctness**
 - [ ] Fix class contamination by excluding `train/output` before `flow_from_directory`

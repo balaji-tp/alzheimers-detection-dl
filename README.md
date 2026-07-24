@@ -117,4 +117,3 @@ Vercel caps Python serverless functions at 500 MB — so this project was delibe
 
 ---
 
-*Built for early detection, faster answers, and a little peace of mind.*
